@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1a4d7a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="شلم">
+<title>حساب‌گر شلم</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20192%20192'%3E%3Crect%20width='192'%20height='192'%20rx='32'%20fill='%231a4d7a'/%3E%3Ctext%20x='96'%20y='135'%20font-size='120'%20text-anchor='middle'%20fill='%23fff'%20font-family='serif'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Tahoma,sans-serif;background:#f0f4f8;color:#1a202c;padding:12px;min-height:100vh;padding-top:max(12px,env(safe-area-inset-top))}
+.container{max-width:500px;margin:0 auto}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+h1{font-size:20px;text-align:center;margin-bottom:12px;color:#1a4d7a}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.score-card{background:linear-gradient(135deg,#1a4d7a,#2b6cb0);color:#fff;border-radius:14px;padding:16px;text-align:center}
+.score-card.b{background:linear-gradient(135deg,#7a1a4d,#b02b6c)}
+.score-card .name{font-size:14px;opacity:.9;margin-bottom:4px}
+.score-card .score{font-size:32px;font-weight:700}
+.score-card .target{font-size:11px;opacity:.8;margin-top:2px}
+label{display:block;font-size:13px;margin-bottom:6px;color:#4a5568;font-weight:600}
+select,input{width:100%;padding:12px;border-radius:10px;border:1.5px solid #cbd5e0;font-size:16px;background:#fff;font-family:inherit}
+select:focus,input:focus{outline:none;border-color:#2b6cb0}
+.row{margin-bottom:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{padding:12px;border-radius:10px;border:1.5px solid #cbd5e0;background:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.seg button.active{background:#2b6cb0;color:#fff;border-color:#2b6cb0}
+.seg button.active.b{background:#b02b6c;border-color:#b02b6c}
+.btn{width:100%;padding:14px;border-radius:12px;border:none;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:8px}
+.btn-primary{background:#2b6cb0;color:#fff}
+.btn-primary:active{background:#1a4d7a}
+.btn-secondary{background:#e2e8f0;color:#2d3748}
+.btn-secondary:disabled{opacity:.4;cursor:not-allowed}
+.btn-danger{background:#fed7d7;color:#9b2c2c}
+.preview{background:#f7fafc;border:1.5px dashed #cbd5e0;border-radius:10px;padding:12px;text-align:center;font-size:14px;margin-bottom:12px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.delta{font-weight:700}
+.delta.pos{color:#2f855a}
+.delta.neg{color:#c53030}
+.history-item{background:#f7fafc;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;display:flex;align-items:center;gap:8px}
+.round-num{background:#2b6cb0;color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.detail{flex:1;min-width:0}
+.detail .sub{font-size:11px;color:#718096;margin-top:2px}
+.deltas{font-size:13px;text-align:left;flex-shrink:0}
+.deltas .pos{color:#2f855a}
+.deltas .neg{color:#c53030}
+.empty{text-align:center;color:#a0aec0;padding:20px;font-size:14px}
+.winner-banner{background:linear-gradient(135deg,#f6e05e,#ecc94b);color:#744210;border-radius:12px;padding:14px;text-align:center;font-weight:700;margin-bottom:12px}
+.hidden{display:none}
+.hint{font-size:12px;color:#718096;margin-top:4px}
+.install-btn{background:#2f855a;color:#fff;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎴 حساب‌گر شلم</h1>
+
+<button id="installBtn" class="btn install-btn hidden" onclick="installApp()">📲 نصب اپ روی گوشی</button>
+
+<div id="setup" class="card">
+  <div class="row"><label>اسم تیم اول</label><input type="text" id="nameA" value="تیم الف" maxlength="20"></div>
+  <div class="row"><label>اسم تیم دوم</label><input type="text" id="nameB" value="تیم ب" maxlength="20"></div>
+  <div class="row"><label>امتیاز هدف</label><input type="number" id="target" value="1165" step="5"><div class="hint">اولین تیمی که به این عدد برسد برنده است</div></div>
+  <button class="btn btn-primary" onclick="startGame()">شروع بازی</button>
+</div>
+
+<div id="game" class="hidden">
+  <div id="winnerBanner" class="winner-banner hidden"></div>
+  <div class="scores">
+    <div class="score-card"><div class="name" id="labelA">تیم الف</div><div class="score" id="scoreA">۰</div><div class="target" id="targetA">هدف: ۱۱۶۵</div></div>
+    <div class="score-card b"><div class="name" id="labelB">تیم ب</div><div class="score" id="scoreB">۰</div><div class="target" id="targetB">هدف: ۱۱۶۵</div></div>
+  </div>
+  <div class="card">
+    <div class="row"><label>تیم قرارداد</label>
+      <div class="seg" id="declarerSeg">
+        <button type="button" data-team="A" class="active" onclick="setDeclarer('A')">تیم الف</button>
+        <button type="button" data-team="B" onclick="setDeclarer('B')">تیم ب</button>
+      </div>
+    </div>
+    <div class="row"><label>امتیاز قرارداد</label>
+      <select id="contract" onchange="onContractChange()">
+        <option value="100">۱۰۰</option><option value="105">۱۰۵</option><option value="110">۱۱۰</option>
+        <option value="115">۱۱۵</option><option value="120" selected>۱۲۰</option><option value="125">۱۲۵</option>
+        <option value="130">۱۳۰</option><option value="135">۱۳۵</option><option value="140">۱۴۰</option>
+        <option value="145">۱۴۵</option><option value="150">۱۵۰</option><option value="155">۱۵۵</option>
+        <option value="160">۱۶۰</option><option value="165">شلم (۱۶۵)</option>
+      </select>
+    </div>
+    <div class="row"><label id="tricksLabel">امتیاز دست‌های تیم غیرقرارداد</label>
+      <input type="number" id="tricks" value="45" min="0" max="165" step="5" oninput="updatePreview()">
+      <div class="hint" id="tricksHint"></div>
+    </div>
+    <div class="preview" id="preview"></div>
+    <button class="btn btn-primary" onclick="addRound()">ثبت دست</button>
+    <button class="btn btn-secondary" onclick="undoRound()" id="undoBtn">↶ لغو آخرین دست</button>
+  </div>
+  <div class="card">
+    <label style="margin-bottom:10px">تاریخچه دست‌ها</label>
+    <div id="history"></div>
+  </div>
+  <button class="btn btn-danger" onclick="resetGame()">شروع بازی جدید</button>
+</div>
+</div>
+
+<script>
+let state={teamA:'تیم الف',teamB:'تیم ب',target:1165,scoreA:0,scoreB:0,history:[],declarer:'A',gameOver:false};
+let deferredPrompt=null;
+
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  document.getElementById('installBtn').classList.remove('hidden');
+});
+
+function installApp(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{
+    deferredPrompt=null;
+    document.getElementById('installBtn').classList.add('hidden');
+  });
+}
+
+function save(){try{localStorage.setItem('shalam_state',JSON.stringify(state))}catch(e){}}
+function load(){try{const s=localStorage.getItem('shalam_state');if(s){state=JSON.parse(s);return true}}catch(e){}return false}
+function toFa(n){return String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}
+
+function startGame(){
+  state.teamA=document.getElementById('nameA').value.trim()||'تیم الف';
+  state.teamB=document.getElementById('nameB').value.trim()||'تیم ب';
+  state.target=parseInt(document.getElementById('target').value)||1165;
+  state.scoreA=0;state.scoreB=0;state.history=[];state.declarer='A';state.gameOver=false;
+  document.getElementById('setup').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+  render();save();
+}
+
+function setDeclarer(team){
+  state.declarer=team;
+  document.querySelectorAll('#declarerSeg button').forEach(b=>{
+    b.classList.remove('active','b');
+    if(b.dataset.team===team){b.classList.add('active');if(team==='B')b.classList.add('b')}
+  });
+  const otherName=team==='A'?state.teamB:state.teamA;
+  document.getElementById('tricksLabel').textContent='امتیاز دست‌های '+otherName+' (تیم غیرقرارداد)';
+  updatePreview();
+}
+
+function calculateDelta(declarer,contract,tricksD,tricksO,scoreA,scoreB){
+  const delta={A:0,B:0};
+  const other=declarer==='A'?'B':'A';
+  const otherScore=other==='A'?scoreA:scoreB;
+  if(contract===165){
+    delta[declarer]=(tricksD===165)?330:-330;
+    return delta;
+  }
+  const success=tricksD>=contract;
+  if(success)delta[declarer]=contract;
+  else delta[declarer]=(tricksO>=85)?-2*contract:-contract;
+  if(otherScore<1000)delta[other]=tricksO;
+  else delta[other]=success?0:tricksO;
+  return delta;
+}
+
+function getFormValues(){
+  const contract=parseInt(document.getElementById('contract').value);
+  let tricksO=parseInt(document.getElementById('tricks').value);
+  if(isNaN(tricksO))tricksO=0;
+  tricksO=Math.max(0,Math.min(165,tricksO));
+  tricksO=Math.round(tricksO/5)*5;
+  return{contract,tricksO,tricksD:165-tricksO};
+}
+
+function onContractChange(){
+  const c=parseInt(document.getElementById('contract').value);
+  if(c===165)document.getElementById('tricks').value=0;
+  updatePreview();
+}
+
+function updatePreview(){
+  const{contract,tricksO,tricksD}=getFormValues();
+  const declarer=state.declarer;
+  const hint=document.getElementById('tricksHint');
+  hint.textContent=contract===165
+    ?'برای شلم موفق باید ۰ باشد'
+    :'امتیاز دست‌های تیم قرارداد: '+toFa(tricksD);
+  const d=calculateDelta(declarer,contract,tricksD,tricksO,state.scoreA,state.scoreB);
+  const fmt=n=>(n>0?'+':'')+toFa(n);
+  const cls=n=>n>0?'pos':(n<0?'neg':'');
+  let html='';
+  if(d.A!==0)html+=`<span>${state.teamA}: <span class="delta ${cls(d.A)}">${fmt(d.A)}</span></span>`;
+  if(d.B!==0)html+=`<span>${state.teamB}: <span class="delta ${cls(d.B)}">${fmt(d.B)}</span></span>`;
+  if(!html)html='<span style="color:#718096">بدون تغییر امتیاز</span>';
+  document.getElementById('preview').innerHTML=html;
+}
+
+function addRound(){
+  if(state.gameOver)return;
+  const{contract,tricksO,tricksD}=getFormValues();
+  const declarer=state.declarer;
+  const d=calculateDelta(declarer,contract,tricksD,tricksO,state.scoreA,state.scoreB);
+  state.history.push({n:state.history.length+1,declarer,contract,tricks:tricksD,tricksO,deltaA:d.A,deltaB:d.B,scoreABefore:state.scoreA,scoreBBefore:state.scoreB});
+  state.scoreA+=d.A;state.scoreB+=d.B;
+  if(state.scoreA>=state.target||state.scoreB>=state.target)state.gameOver=true;
+  render();save();
+}
+
+function undoRound(){
+  if(state.history.length===0)return;
+  const last=state.history.pop();
+  state.scoreA=last.scoreABefore;state.scoreB=last.scoreBBefore;
+  state.gameOver=false;render();save();
+}
+
+function resetGame(){
+  if(!confirm('بازی جدید شروع شود؟'))return;
+  state.scoreA=0;state.scoreB=0;state.history=[];state.gameOver=false;render();save();
+}
+
+function render(){
+  document.getElementById('labelA').textContent=state.teamA;
+  document.getElementById('labelB').textContent=state.teamB;
+  document.getElementById('scoreA').textContent=toFa(state.scoreA);
+  document.getElementById('scoreB').textContent=toFa(state.scoreB);
+  document.getElementById('targetA').textContent='هدف: '+toFa(state.target);
+  document.getElementById('targetB').textContent='هدف: '+toFa(state.target);
+  const otherName=state.declarer==='A'?state.teamB:state.teamA;
+  document.getElementById('tricksLabel').textContent='امتیاز دست‌های '+otherName+' (تیم غیرقرارداد)';
+  const banner=document.getElementById('winnerBanner');
+  if(state.gameOver){
+    const winner=state.scoreA>=state.target?state.teamA:state.teamB;
+    banner.textContent=`🏆 ${winner} برنده شد!`;
+    banner.classList.remove('hidden');
+  }else banner.classList.add('hidden');
+  const hist=document.getElementById('history');
+  if(state.history.length===0){
+    hist.innerHTML='<div class="empty">هنوز دستی ثبت نشده</div>';
+  }else{
+    const fmt=n=>(n>0?'+':'')+toFa(n);
+    const cls=n=>n>0?'pos':(n<0?'neg':'');
+    hist.innerHTML=state.history.slice().reverse().map(r=>{
+      const dname=r.declarer==='A'?state.teamA:state.teamB;
+      const oname=r.declarer==='A'?state.teamB:state.teamA;
+      const cLabel=r.contract===165?'شلم ۱۶۵':toFa(r.contract);
+      return`<div class="history-item">
+        <div class="round-num">${toFa(r.n)}</div>
+        <div class="detail">
+          <div>${dname} — قرارداد ${cLabel}</div>
+          <div class="sub">دست ${oname}: ${toFa(r.tricksO)} | دست ${dname}: ${toFa(r.tricks)}</div>
+        </div>
+        <div class="deltas">
+          ${r.deltaA!==0?`<div class="${cls(r.deltaA)}">${state.teamA}: ${fmt(r.deltaA)}</div>`:''}
+          ${r.deltaB!==0?`<div class="${cls(r.deltaB)}">${state.teamB}: ${fmt(r.deltaB)}</div>`:''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('undoBtn').disabled=state.history.length===0;
+  updatePreview();
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  if(load()&&state.teamA){
+    document.getElementById('setup').classList.add('hidden');
+    document.getElementById('game').classList.remove('hidden');
+    render();
+  }
+});
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(console.error);
+  });
+}
+</script>
+</body>
+</html>
