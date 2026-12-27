@@ -2,19 +2,23 @@
   "name": "حساب‌گر شلم",
   "short_name": "شلم",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#f0f4f8",
   "theme_color": "#1a4d7a",
   "lang": "fa",
   "dir": "rtl",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20192%20192'%3E%3Crect%20width='192'%20height='192'%20rx='32'%20fill='%231a4d7a'/%3E%3Ctext%20x='96'%20y='135'%20font-size='120'%20text-anchor='middle'%20fill='%23fff'%20font-family='serif'%3E%E2%99%A0%3C/text%3E%3C/svg%3E",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
